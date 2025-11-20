@@ -1,0 +1,28 @@
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, trim, when, current_timestamp
+
+# -----------------------------------
+# 1. Spark Session
+# -----------------------------------
+spark = SparkSession.builder \
+    .appName("Basic_ETL_Pipeline") \
+    .enableHiveSupport() \
+    .getOrCreate()
+
+# -----------------------------------
+# 2. EXTRACT: Read data from RAW layer
+# -----------------------------------
+raw_df = spark.read \
+    .option("header", "true") \
+    .option("inferSchema", "true") \
+    .csv("/data/raw/transactions/")
+
+# -----------------------------------
+# 3. TRANSFORM: Clean + Validate + Apply business logic
+# -----------------------------------
+
+# Handle nulls
+transformed_df = raw_df.fillna({
+    "transaction_amount": 0,
+    "customer_id": "UNKNOWN"
+}
